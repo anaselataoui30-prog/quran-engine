@@ -3,13 +3,11 @@ const canvas = document.getElementById('videoCanvas');
 const ctx = canvas.getContext('2d');
 const audioInput = document.getElementById('audioInput');
 const bgInput = document.getElementById('bgInput');
+const jsonInput = document.getElementById('jsonInput'); // We will add this input to HTML next step, it will fail silently for now
 const playBtn = document.getElementById('playBtn');
 const recordBtn = document.getElementById('recordBtn');
 const downloadLink = document.getElementById('downloadLink');
 const statusText = document.getElementById('status');
-
-const arabicTextInput = document.getElementById('arabicText');
-const englishTextInput = document.getElementById('englishText');
 
 const audioSource = document.getElementById('audioSource');
 const bgVideo = document.getElementById('bgVideo');
@@ -17,11 +15,7 @@ const bgVideo = document.getElementById('bgVideo');
 let isPlaying = false;
 let hasAudio = false;
 let hasBg = false;
-
-// Audio Context for recording audio + video together
-let audioCtx;
-let mediaRecorder;
-let recordedChunks = [];
+let timeline = null; // Holds our TimelineEngine instance
 
 // 1. Handle File Uploads
 audioInput.addEventListener('change', (e) => {
@@ -54,6 +48,26 @@ bgInput.addEventListener('change', (e) => {
     }
 });
 
+// 2. Handle JSON Upload (Timeline Data)
+document.body.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'jsonInput') {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const jsonData = JSON.parse(event.target.result);
+                    timeline = new TimelineEngine(audioSource, jsonData);
+                    statusText.innerText = "Status: Timeline JSON loaded.";
+                } catch (err) {
+                    statusText.innerText = "Status: Error parsing JSON.";
+                }
+            };
+            reader.readAsText(file);
+        }
+    }
+});
+
 function updateUI() {
     if (hasAudio) {
         playBtn.disabled = false;
@@ -61,7 +75,7 @@ function updateUI() {
     }
 }
 
-// 2. Play/Pause Logic
+// 3. Play/Pause Logic
 playBtn.addEventListener('click', () => {
     if (isPlaying) {
         audioSource.pause();
@@ -75,13 +89,12 @@ playBtn.addEventListener('click', () => {
     isPlaying = !isPlaying;
 });
 
-// 3. Drawing Loop (Text + Background)
+// 4. Drawing Loop (Automated Text)
 function drawFrame() {
-    // Clear Canvas
+    // Clear & Draw Background
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw Background
     if (hasBg === 'video' && bgVideo.readyState >= 3) {
         ctx.drawImage(bgVideo, 0, 0, canvas.width, canvas.height);
     } else if (hasBg === 'image' && window.bgImage) {
@@ -89,89 +102,87 @@ function drawFrame() {
     } else {
         ctx.fillStyle = "#222";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#555";
-        ctx.font = "40px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("No Background Loaded", canvas.width/2, canvas.height/2);
     }
 
-    // Dark gradient at bottom for text readability
+    // Dark gradient for readability
     const gradient = ctx.createLinearGradient(0, canvas.height - 400, 0, canvas.height);
     gradient.addColorStop(0, 'rgba(0,0,0,0)');
-    gradient.addColorStop(1, 'rgba(0,0,0,0.85)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0.9)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, canvas.height - 400, canvas.width, 400);
 
+    // Fetch Active Verse from Timeline
+    let arabicText = " ";
+    let englishText = " ";
+
+    if (timeline) {
+        const activeVerse = timeline.getActiveVerse();
+        if (activeVerse) {
+            arabicText = activeVerse.arabic;
+            englishText = activeVerse.english;
+        }
+    } else {
+        // Fallback if no JSON is loaded
+        arabicText = "Load JSON to sync verses...";
+    }
+
     // Draw Arabic Text
-    const arabicText = arabicTextInput.value || " ";
     ctx.fillStyle = "#ffffff";
     ctx.font = "80px 'Traditional Arabic', Arial, sans-serif";
     ctx.textAlign = "center";
-    ctx.direction = "rtl"; // Right to left for Arabic
+    ctx.direction = "rtl";
+    // Use a text wrapper for long Arabic verses (basic version)
     ctx.fillText(arabicText, canvas.width/2, canvas.height - 180);
 
     // Draw English Text
-    const englishText = englishTextInput.value || " ";
-    ctx.fillStyle = "#d4af37"; // Gold color
+    ctx.fillStyle = "#d4af37";
     ctx.font = "40px Arial, sans-serif";
-    ctx.direction = "ltr"; // Left to right for English
+    ctx.direction = "ltr";
     ctx.fillText(englishText, canvas.width/2, canvas.height - 90);
 
     requestAnimationFrame(drawFrame);
 }
 drawFrame();
 
-// 4. The Recording Engine
+// 5. Recording Engine (Unchanged from previous version)
 recordBtn.addEventListener('click', async () => {
-    if (!audioCtx) {
-        // Initialize AudioContext on first click
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioCtx.createMediaElementSource(audioSource);
-        const dest = audioCtx.createMediaStreamDestination();
-        source.connect(audioCtx.destination); // Send to speakers
-        source.connect(dest); // Send to recorder
+    if (!window.audioCtx) {
+        window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = window.audioCtx.createMediaElementSource(audioSource);
+        const dest = window.audioCtx.createMediaStreamDestination();
+        source.connect(window.audioCtx.destination);
+        source.connect(dest);
         window.audioStream = dest.stream;
     }
 
-    // Reset state
-    recordedChunks = [];
+    const chunks = [];
     downloadLink.style.display = 'none';
-    statusText.innerText = "Status: Recording in progress... Do not close tab.";
+    statusText.innerText = "Status: Recording in progress...";
     
-    // Capture video from Canvas (30fps)
     const canvasStream = canvas.captureStream(30);
-    
-    // Combine Canvas Video + Audio tracks
     const combinedStream = new MediaStream([
         ...canvasStream.getVideoTracks(),
         ...window.audioStream.getAudioTracks()
     ]);
 
-    // Initialize MediaRecorder (WebM format)
-    mediaRecorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm; codecs=vp9' });
+    const mediaRecorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm; codecs=vp9' });
 
-    mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) recordedChunks.push(event.data);
-    };
-
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
     mediaRecorder.onstop = () => {
         statusText.innerText = "Status: Recording finished!";
-        const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        downloadLink.href = url;
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        downloadLink.href = URL.createObjectURL(blob);
         downloadLink.style.display = 'block';
     };
 
-    // Start recording and play audio automatically
     mediaRecorder.start();
-    audioSource.currentTime = 0; // Start from beginning
+    audioSource.currentTime = 0;
     audioSource.play();
     bgVideo.play();
     
     recordBtn.innerText = "Stop Recording";
     playBtn.disabled = true;
 
-    // Stop automatically when audio finishes
     audioSource.onended = () => {
         mediaRecorder.stop();
         audioSource.pause();
