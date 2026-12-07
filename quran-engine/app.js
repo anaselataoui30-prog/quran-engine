@@ -17,6 +17,9 @@ let hasAudio = false;
 let hasBg = false;
 let timeline = null;
 
+// Initialize Motion Engine
+const motionEngine = new MotionEngine();
+
 // 1. Handle File Uploads
 audioInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -77,25 +80,28 @@ playBtn.addEventListener('click', () => {
     if (isPlaying) {
         audioSource.pause();
         bgVideo.pause();
+        motionEngine.stop();
         playBtn.innerText = "Play Preview";
     } else {
         audioSource.play();
         bgVideo.play();
+        motionEngine.start();
         playBtn.innerText = "Pause Preview";
     }
     isPlaying = !isPlaying;
 });
 
-// 3. Drawing Loop
+// 3. Drawing Loop with Motion
 function drawFrame() {
-    // Clear & Draw Background
+    // Clear Canvas
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // Draw Background with Motion
     if (hasBg === 'video' && bgVideo.readyState >= 3) {
-        ctx.drawImage(bgVideo, 0, 0, canvas.width, canvas.height);
+        motionEngine.draw(ctx, bgVideo, canvas.width, canvas.height, true);
     } else if (hasBg === 'image' && window.bgImage) {
-        ctx.drawImage(window.bgImage, 0, 0, canvas.width, canvas.height);
+        motionEngine.draw(ctx, window.bgImage, canvas.width, canvas.height, false);
     } else {
         ctx.fillStyle = "#1a1a1a";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -122,19 +128,13 @@ function drawFrame() {
         arabicText = "Load JSON to sync verses...";
     }
 
-    // Draw Arabic Text (Centered, wrapping at 1600px width)
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "80px 'Traditional Arabic', Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.direction = "rtl";
-    
-    // Draw English Text first to calculate where it ends
+    // Draw Text
     ctx.fillStyle = "#d4af37"; // Gold
     ctx.font = "40px Arial, sans-serif";
+    ctx.textAlign = "center";
     ctx.direction = "ltr";
     const englishEndY = drawWrappedText(ctx, englishText, canvas.width/2, canvas.height - 100, 1600, 50);
 
-    // Draw Arabic Text (starts higher up based on how long the English is)
     ctx.fillStyle = "#ffffff";
     ctx.font = "80px 'Traditional Arabic', Arial, sans-serif";
     ctx.direction = "rtl";
@@ -176,6 +176,9 @@ recordBtn.addEventListener('click', async () => {
 
     mediaRecorder.start();
     audioSource.currentTime = 0;
+    
+    // Start motion and playback
+    motionEngine.start();
     audioSource.play();
     bgVideo.play();
     
@@ -186,6 +189,7 @@ recordBtn.addEventListener('click', async () => {
         mediaRecorder.stop();
         audioSource.pause();
         bgVideo.pause();
+        motionEngine.stop();
         recordBtn.innerText = "Start Recording";
         playBtn.disabled = false;
     };
