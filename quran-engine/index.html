@@ -22,9 +22,16 @@
         </div>
 
         <div class="control-group">
-            <label>3. Preview & Record</label>
-            <button id="playBtn" disabled>Play Audio</button>
+            <label>3. Text Overlay</label>
+            <textarea id="arabicText" rows="2" placeholder="Arabic text here...">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</textarea>
+            <textarea id="englishText" rows="2" placeholder="English translation here...">In the name of Allah, the Entirely Merciful, the Especially Merciful.</textarea>
+        </div>
+
+        <div class="control-group">
+            <label>4. Render Video</label>
+            <button id="playBtn" disabled>Play Preview</button>
             <button id="recordBtn" disabled style="background: #c0392b;">Start Recording</button>
+            <a id="downloadLink" style="display:none; text-align:center; margin-top:10px; color:#2ecc71; font-weight:bold;" download="quran_video.webm">⬇ Download Video (.webm)</a>
         </div>
 
         <div id="status" class="status-text">Status: Waiting for files...</div>
@@ -35,7 +42,7 @@
         <canvas id="videoCanvas" width="1920" height="1080"></canvas>
     </div>
 
-    <!-- Hidden media elements used as sources -->
+    <!-- Hidden media elements -->
     <audio id="audioSource"></audio>
     <video id="bgVideo" loop muted playsinline></video>
 
