@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quran Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Engine Controls</h2>
+        
+        <div class="control-group">
+            <label>1. Load Audio (mp3)</label>
+            <input type="file" id="audioInput" accept="audio/mp3, audio/mpeg">
+        </div>
+
+        <div class="control-group">
+            <label>2. Load Background (mp4/jpg)</label>
+            <input type="file" id="bgInput" accept="video/mp4, image/jpeg, image/png">
+        </div>
+
+        <div class="control-group">
+            <label>3. Preview & Record</label>
+            <button id="playBtn" disabled>Play Audio</button>
+            <button id="recordBtn" disabled style="background: #c0392b;">Start Recording</button>
+        </div>
+
+        <div id="status" class="status-text">Status: Waiting for files...</div>
+    </div>
+
+    <div class="main-stage">
+        <!-- 1920x1080 Canvas for Full HD -->
+        <canvas id="videoCanvas" width="1920" height="1080"></canvas>
+    </div>
+
+    <!-- Hidden media elements used as sources -->
+    <audio id="audioSource"></audio>
+    <video id="bgVideo" loop muted playsinline></video>
+
+    <script src="app.js"></script>
+</body>
+</html>
