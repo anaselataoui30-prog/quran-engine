@@ -27,10 +27,21 @@
         </div>
 
         <div class="control-group">
-            <label>4. Render Video</label>
-            <button id="playBtn" disabled>Play Preview</button>
+            <label>4. Render Single Video</label>
+            <button id="playBtn" disabled style="display:none;">Play Preview</button>
             <button id="recordBtn" disabled style="background: #c0392b;">Start Recording</button>
             <a id="downloadLink" style="display:none; text-align:center; margin-top:10px; color:#2ecc71; font-weight:bold;" download="quran_video.webm">⬇ Download Video (.webm)</a>
+        </div>
+
+        <hr style="border-color: #333; margin: 10px 0;">
+
+        <div class="control-group">
+            <label style="color: #2ecc71;">5. BATCH MODE (Auto-Render)</label>
+            <label>Select MP3s (Multi-select)</label>
+            <input type="file" id="batchAudioInput" accept="audio/mp3, audio/mpeg" multiple>
+            <label>Select JSONs (Multi-select)</label>
+            <input type="file" id="batchJsonInput" accept=".json" multiple>
+            <button id="batchBtn" style="background: #8e44ad; margin-top: 5px;">Start Batch Queue</button>
         </div>
 
         <div id="status" class="status-text">Status: Waiting for files...</div>
@@ -43,10 +54,10 @@
     <audio id="audioSource"></audio>
     <video id="bgVideo" loop muted playsinline></video>
 
-    <!-- Load engines in order -->
     <script src="engine/textwrap.js"></script>
     <script src="engine/timeline.js"></script>
     <script src="engine/motion.js"></script>
+    <script src="engine/queue.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
