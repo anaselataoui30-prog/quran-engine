@@ -22,9 +22,8 @@
         </div>
 
         <div class="control-group">
-            <label>3. Text Overlay</label>
-            <textarea id="arabicText" rows="2" placeholder="Arabic text here...">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</textarea>
-            <textarea id="englishText" rows="2" placeholder="English translation here...">In the name of Allah, the Entirely Merciful, the Especially Merciful.</textarea>
+            <label>3. Load Timeline (json)</label>
+            <input type="file" id="jsonInput" accept=".json">
         </div>
 
         <div class="control-group">
@@ -38,14 +37,15 @@
     </div>
 
     <div class="main-stage">
-        <!-- 1920x1080 Canvas for Full HD -->
         <canvas id="videoCanvas" width="1920" height="1080"></canvas>
     </div>
 
-    <!-- Hidden media elements -->
     <audio id="audioSource"></audio>
     <video id="bgVideo" loop muted playsinline></video>
 
+    <!-- Load engines in order -->
+    <script src="engine/textwrap.js"></script>
+    <script src="engine/timeline.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
