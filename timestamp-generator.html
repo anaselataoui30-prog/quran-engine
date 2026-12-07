@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Timestamp Generator</title>
+    <link rel="stylesheet" href="timestamp-generator.css">
+</head>
+<body>
+    <div class="header">
+        <h1>Verse Timestamp Generator</h1>
+        <p>Load audio, paste verses, and tap the button when each verse ends.</p>
+    </div>
+
+    <div class="container">
+        <div class="panel">
+            <h3>1. Setup</h3>
+            <input type="file" id="audioInput" accept="audio/mp3, audio/mpeg">
+            <audio id="audioPlayer" controls></audio>
+            
+            <h3>2. Paste Text (One verse per line)</h3>
+            <label>Arabic Text:</label>
+            <textarea id="arabicInput" rows="5" placeholder="وَالْعَصْرِ&#10;إِنَّ الْإِنسَانَ لَفِي خُسْرٍ"></textarea>
+            
+            <label>English Text:</label>
+            <textarea id="englishInput" rows="5" placeholder="By time,&#10;Indeed, mankind is in loss,"></textarea>
+            
+            <button id="loadTextBtn">Load Verses</button>
+        </div>
+
+        <div class="panel">
+            <h3>3. Mark Timestamps</h3>
+            <div id="currentVerseDisplay">Load verses to begin...</div>
+            <button id="markBtn" style="background: #e74c3c; font-size: 1.2rem; padding: 20px;" disabled>Mark End of Verse (Spacebar)</button>
+            
+            <h3>4. Export</h3>
+            <button id="exportBtn" style="background: #2ecc71;" disabled>Download JSON</button>
+        </div>
+    </div>
+
+    <script src="timestamp-generator.js"></script>
+</body>
+</html>
