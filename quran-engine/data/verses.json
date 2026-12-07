@@ -1,0 +1,23 @@
+{
+  "surah_name": "Al-Asr",
+  "verses": [
+    {
+      "start": 0.0,
+      "end": 4.5,
+      "arabic": "وَالْعَصْرِ",
+      "english": "By time,"
+    },
+    {
+      "start": 4.5,
+      "end": 9.0,
+      "arabic": "إِنَّ الْإِنسَانَ لَفِي خُسْرٍ",
+      "english": "Indeed, mankind is in loss,"
+    },
+    {
+      "start": 9.0,
+      "end": 15.0,
+      "arabic": "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ",
+      "english": "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience."
+    }
+  ]
+}
